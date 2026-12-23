@@ -7,7 +7,7 @@ services:
       MY_DOMAIN: "${MY_DOMAIN}"
 
   proxy:
-    image: traefik:v3.7.5
+    image: traefik:v3.8.3
     container_name: traefik
     depends_on:
       authelia:
@@ -166,14 +166,19 @@ services:
       - /mnt/media/TV:/tv
 
   mysql:
-    image: mariadb:latest
+    image: mariadb:12.3
     container_name: mysql_db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      # Run mariadb-upgrade on start whenever the image version changes, so the
+      # system tables never lag behind the server binary.
+      MARIADB_AUTO_UPGRADE: "1"
       TZ: Europe/Lisbon
     volumes:
-      - /mnt/media/nextcloud_db:/var/lib/mysql
+      # Local disk: the CIFS Storage Box can't honour fsync (InnoDB crashed on
+      # "fdatasync() returned 9"), so the datadir must not live on /mnt/media.
+      - ../data/mariadb:/var/lib/mysql
       - ./db-init:/docker-entrypoint-initdb.d
 
   redis:
@@ -212,7 +217,7 @@ services:
     restart: unless-stopped
 
   nextcloud:
-    image: nextcloud:latest
+    image: nextcloud:35
     container_name: nextcloud
     restart: unless-stopped
     depends_on:
