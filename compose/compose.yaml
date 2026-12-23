@@ -238,3 +238,19 @@ services:
       - /mnt/personal/nextcloud/app:/var/www/html
       - /mnt/personal/nextcloud/data:/var/www/html/data
       - /mnt/personal/media:/mnt/media
+
+  # Runs Nextcloud background jobs (cron.php every 5 min). Without it the
+  # instance falls back to AJAX mode, which only fires on page loads.
+  nextcloud_cron:
+    image: nextcloud:35
+    container_name: nextcloud_cron
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    depends_on:
+      - nextcloud
+    environment:
+      TZ: Europe/Lisbon
+    volumes:
+      - /mnt/personal/nextcloud/app:/var/www/html
+      - /mnt/personal/nextcloud/data:/var/www/html/data
+      - /mnt/personal/media:/mnt/media
